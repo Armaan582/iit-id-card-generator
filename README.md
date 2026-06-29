@@ -92,28 +92,25 @@ Instead of designing cards one at a time, simply upload an Excel sheet with stud
 ```
 iit-id-card-generator/
 │
-├── 📂 api/                        # Vercel Serverless Functions
-│   └── generate.js                # ID card generation API endpoint
+├── 📂 api/                              # Vercel Serverless Functions
+│   └── drive-image.js                  # Google Drive image proxy API
 │
-├── 📂 assets/                     # Static assets
-│   ├── 📂 css/
-│   │   └── style.css              # Main stylesheet
-│   ├── 📂 js/
-│   │   ├── main.js                # Core application logic
-│   │   ├── parser.js              # Excel file parsing
-│   │   └── export.js              # PDF export handler
-│   └── 📂 images/
-│       └── logo.png               # IIT logo / branding assets
+├── 🖼️ BG image.png                      # Background image for ID card
+├── 🖼️ Border-removebg-preview.png       # Border asset (background removed)
+├── 🖼️ IIt_Logo-removebg-preview.png     # IIT Logo variant 1 (transparent)
+├── 🖼️ IIt_Logo2-removebg-preview.png    # IIT Logo variant 2 (transparent)
+├── 🖼️ IIT_Ropar_Logo-removebg.png       # IIT Ropar official logo (transparent)
+├── 🖼️ sensrs-footer-logo.png            # SEnSRS footer branding logo
+├── 🖼️ sensrs-id-card-recreated.png      # ID card design reference / preview
 │
-├── 📂 templates/                  # ID card templates
-│   └── card-template.html         # Base ID card HTML layout
+├── ⚙️ sensrs-id-card-exact-copy.js      # Core ID card generation logic
+├── 🌐 index.html                        # Main application entry point
+├── 🌐 old-index.html                    # Legacy version (archived)
+├── 🎨 style.css                         # Main stylesheet
 │
-├── 📄 index.html                  # Main application entry point
-├── 📄 vercel.json                 # Vercel deployment configuration
-├── 📄 package.json                # Project metadata
-├── 📄 .gitignore                  # Git ignore rules
-├── 📄 LICENSE                     # MIT License
-└── 📄 README.md                   # Project documentation
+├── 📦 package.json                      # Project metadata & dependencies
+├── 📦 package-lock.json                 # Dependency lock file
+└── 📄 README.md                         # Project documentation
 ```
 
 ---
