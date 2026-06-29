@@ -1,0 +1,1487 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- Google Analytics -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-RHF25752SD"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+
+      gtag("config", "G-RHF25752SD");
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SEnSRS Smart ID Card Generator</title>
+    <link
+      rel="icon"
+      type="image/png"
+      href="IIT_Ropar_Logo-removebg-preview.png"
+    />
+    <link rel="apple-touch-icon" href="IIT_Ropar_Logo-removebg-preview.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      :root {
+        --green: #006d36;
+        --green-dark: #00592e;
+        --ink: #17211b;
+        --muted: #6c776f;
+        --line: #dfe8e2;
+        --surface: #ffffff;
+        --soft: #f4f8f5;
+        --danger: #b42318;
+        --card-w: 1600px;
+        --card-h: 1011px;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        font-family: "Poppins", Arial, sans-serif;
+        background: #eef4f0;
+        color: var(--ink);
+      }
+
+      body {
+        overflow-x: hidden;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        border: 0;
+        cursor: pointer;
+      }
+
+      .app {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 330px 1fr;
+        background:
+          linear-gradient(90deg, #ffffff 0 330px, transparent 330px),
+          radial-gradient(
+            circle at 80% 0%,
+            rgba(0, 109, 54, 0.09),
+            transparent 35%
+          ),
+          #eef4f0;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        padding: 24px;
+        background: #ffffff;
+        border-right: 1px solid var(--line);
+        overflow-y: auto;
+      }
+
+      .brand {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 28px;
+      }
+
+      .brand img {
+        width: 58px;
+        height: 58px;
+        object-fit: contain;
+        flex: 0 0 auto;
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: 19px;
+        line-height: 1.16;
+        letter-spacing: 0;
+      }
+
+      .brand span {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .panel {
+        padding: 15px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        margin-bottom: 14px;
+      }
+
+      .panel h2 {
+        margin: 0 0 10px;
+        font-size: 14px;
+        line-height: 1.2;
+      }
+
+      .file-box {
+        display: block;
+        padding: 14px;
+        border: 1px dashed #9cb7a6;
+        border-radius: 8px;
+        background: #f8fbf9;
+        color: #173f28;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+
+      .file-box input {
+        display: none;
+      }
+
+      .file-box small {
+        display: block;
+        margin-top: 5px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      .selected-file {
+        display: block;
+        min-height: 18px;
+        margin-top: 9px;
+        color: var(--green-dark);
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.35;
+        word-break: break-word;
+      }
+
+      .hint {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .actions {
+        display: grid;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .btn {
+        min-height: 43px;
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 14px;
+        font-weight: 800;
+        background: #e9f2ed;
+        color: var(--green-dark);
+        transition:
+          transform 0.15s ease,
+          background 0.15s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        background: #dcece4;
+      }
+
+      .btn.primary {
+        background: var(--green);
+        color: #ffffff;
+      }
+
+      .btn.primary:hover {
+        background: var(--green-dark);
+      }
+
+      .btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+        transform: none;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .stat {
+        padding: 11px;
+        border-radius: 8px;
+        background: var(--soft);
+        border: 1px solid var(--line);
+      }
+
+      .stat strong {
+        display: block;
+        font-size: 22px;
+        line-height: 1;
+        color: var(--green);
+      }
+
+      .stat span {
+        display: block;
+        margin-top: 4px;
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .content {
+        min-width: 0;
+        padding: 28px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 20px;
+        margin-bottom: 22px;
+      }
+
+      .topbar h2 {
+        margin: 0;
+        font-size: 27px;
+        line-height: 1.15;
+        letter-spacing: 0;
+      }
+
+      .topbar p {
+        margin: 7px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .search {
+        width: min(330px, 100%);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px 14px;
+        background: #ffffff;
+        outline: none;
+      }
+
+      .status {
+        min-height: 24px;
+        margin-bottom: 16px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .status.error {
+        color: var(--danger);
+      }
+
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+        gap: 18px;
+        align-items: start;
+      }
+
+      .preview-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #ffffff;
+        overflow: hidden;
+        box-shadow: 0 14px 30px rgba(18, 55, 35, 0.08);
+      }
+
+      .preview-stage {
+        --scale: 0.205;
+        width: calc(var(--card-w) * var(--scale));
+        height: calc(var(--card-h) * var(--scale));
+        margin: 0 auto;
+        overflow: hidden;
+        background: #ffffff;
+      }
+
+      .preview-stage .id-card {
+        transform: scale(var(--scale));
+        transform-origin: top left;
+      }
+
+      .preview-meta {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        align-items: center;
+        padding: 12px;
+        border-top: 1px solid var(--line);
+      }
+
+      .preview-meta strong {
+        display: block;
+        font-size: 13px;
+        line-height: 1.2;
+      }
+
+      .preview-meta span {
+        display: block;
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .small-btn {
+        min-height: 34px;
+        padding: 7px 10px;
+        border-radius: 7px;
+        background: var(--green);
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .empty {
+        display: grid;
+        place-items: center;
+        min-height: 360px;
+        border: 1px dashed #b9c9be;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.7);
+        color: var(--muted);
+        text-align: center;
+        padding: 28px;
+      }
+
+      .empty strong {
+        display: block;
+        color: var(--ink);
+        font-size: 18px;
+        margin-bottom: 8px;
+      }
+
+      #captureStage {
+        position: fixed;
+        left: -2000px;
+        top: 0;
+        width: var(--card-w);
+        height: var(--card-h);
+        pointer-events: none;
+        opacity: 0;
+      }
+
+      .id-card {
+        position: relative;
+        width: var(--card-w);
+        height: var(--card-h);
+        overflow: hidden;
+        background-image: url("BG image.png");
+        background-size: cover;
+        background-position: center;
+        color: #151515;
+        font-family: "Poppins", Arial, sans-serif;
+      }
+
+      .id-card .logo-left {
+        position: absolute;
+        left: 28px;
+        top: 36px;
+        width: 190px;
+        z-index: 5;
+      }
+
+      .id-card .logo-right {
+        position: absolute;
+        right: 32px;
+        top: 33px;
+        width: 174px;
+        z-index: 5;
+      }
+
+      .id-card .header {
+        position: absolute;
+        left: 260px;
+        top: 25px;
+        width: 1106px;
+        height: 203px;
+        background: #006d36;
+        border-radius: 43px;
+        color: #ffffff;
+        text-align: center;
+        padding-top: 13px;
+        font-weight: 800;
+        line-height: 1.16;
+        z-index: 4;
+      }
+
+      .id-card .line1 {
+        font-size: 32px;
+      }
+
+      .id-card .line2,
+      .id-card .line3,
+      .id-card .line4 {
+        font-size: 28px;
+      }
+
+      .id-card .line5 {
+        font-size: 27px;
+      }
+
+      .id-card .photo-box {
+        position: absolute;
+        left: 54px;
+        top: 274px;
+        width: 440px;
+        height: 454px;
+        border: 10px solid #006d36;
+        border-radius: 76px;
+        overflow: hidden;
+        background: linear-gradient(#dff8ff, #e8f5ff 55%, #d8f4fb);
+        z-index: 3;
+      }
+
+      .id-card .photo-box.has-photo {
+        background: #e9f5f0;
+      }
+
+      .id-card .student-photo {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .id-card .cloud {
+        position: absolute;
+        left: 117px;
+        top: 63px;
+        width: 182px;
+        height: 62px;
+        background: #ffffff;
+        border-radius: 35px;
+      }
+
+      .id-card .cloud::before {
+        content: "";
+        position: absolute;
+        left: 16px;
+        top: -19px;
+        width: 73px;
+        height: 73px;
+        background: #ffffff;
+        border-radius: 50%;
+      }
+
+      .id-card .cloud::after {
+        content: "";
+        position: absolute;
+        left: 73px;
+        top: -51px;
+        width: 112px;
+        height: 112px;
+        background: #ffffff;
+        border-radius: 50%;
+      }
+
+      .id-card .cloud-small {
+        position: absolute;
+        left: 236px;
+        top: 79px;
+        width: 57px;
+        height: 57px;
+        background: #ffffff;
+        border-radius: 50%;
+      }
+
+      .id-card .hill-light {
+        position: absolute;
+        left: 0;
+        bottom: 59px;
+        width: 100%;
+        height: 104px;
+        background: #cbe86f;
+        clip-path: polygon(
+          0 20%,
+          20% 13%,
+          40% 33%,
+          65% 23%,
+          85% 55%,
+          100% 55%,
+          100% 100%,
+          0 100%
+        );
+      }
+
+      .id-card .hill-dark {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 112px;
+        background: #88ae00;
+        clip-path: polygon(
+          0 42%,
+          26% 38%,
+          50% 10%,
+          72% 24%,
+          82% 42%,
+          100% 40%,
+          100% 100%,
+          0 100%
+        );
+      }
+
+      .id-card .watermark {
+        position: absolute;
+        left: 516px;
+        top: 247px;
+        width: 530px;
+        opacity: 0.18;
+        z-index: 1;
+      }
+
+      .id-card .fields {
+        position: absolute;
+        left: 552px;
+        top: 253px;
+        width: 981px;
+        z-index: 4;
+        color: #151515;
+      }
+
+      .id-card .field {
+        position: relative;
+        height: 59px;
+        white-space: nowrap;
+        font-size: 41px;
+        font-weight: 400;
+        line-height: 1.41;
+        letter-spacing: 0;
+      }
+
+      .id-card .colon {
+        position: absolute;
+        left: 323px;
+      }
+
+      .id-card .value {
+        position: absolute;
+        left: 358px;
+        top: 0;
+        width: 609px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 41px;
+        line-height: 1.41;
+        font-weight: 400;
+        letter-spacing: 0;
+      }
+
+      .id-card .intern-tab {
+        position: absolute;
+        right: 0;
+        top: 424px;
+        width: 63px;
+        height: 248px;
+        background: #006d36;
+        border-radius: 33px 0 0 33px;
+        z-index: 5;
+      }
+
+      .id-card .intern-tab span {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        color: #ffffff;
+        font-size: 46px;
+        font-weight: 800;
+        letter-spacing: 8px;
+        white-space: nowrap;
+        transform: translate(-50%, -50%) rotate(-90deg);
+        transform-origin: center;
+        line-height: 1;
+      }
+
+      .id-card .signature {
+        position: absolute;
+        left: 108px;
+        top: 826px;
+        font-size: 30px;
+        font-weight: 400;
+        color: #161616;
+        z-index: 4;
+      }
+
+      .id-card .signature-image {
+        position: absolute;
+        left: 87px;
+        top: 750px;
+        width: 332px;
+        height: 71px;
+        z-index: 5;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .id-card .signature-image img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .id-card .issued {
+        position: absolute;
+        left: 1041px;
+        top: 837px;
+        font-size: 22px;
+        z-index: 6;
+        white-space: nowrap;
+        color: #111111;
+      }
+
+      .id-card .issued strong {
+        font-weight: 800;
+      }
+
+      .id-card .footer-wrap {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 1600px;
+        height: 136px;
+        overflow: hidden;
+        z-index: 10;
+      }
+
+      .id-card .footer-border {
+        position: absolute;
+        left: 0;
+        top: 50%;
+        width: 1600px;
+        height: auto;
+        transform: translateY(-50%);
+        display: block;
+      }
+
+      @media (max-width: 900px) {
+        .app {
+          grid-template-columns: 1fr;
+          background: #eef4f0;
+        }
+
+        .sidebar {
+          position: relative;
+          height: auto;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+
+        .content {
+          padding: 20px;
+        }
+
+        .topbar {
+          display: grid;
+        }
+
+        .search {
+          width: 100%;
+        }
+      }
+
+      @media (max-width: 420px) {
+        body {
+          font-size: 14px;
+        }
+
+        .sidebar,
+        .content {
+          padding: 16px;
+        }
+
+        .cards-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .preview-stage {
+          --scale: 0.18;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <img src="IIt_Logo-removebg-preview.png" alt="IIT Ropar logo" />
+          <div>
+            <h1>SEnSRS Smart ID Generator</h1>
+            <span>IIT Ropar Intern Cards</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Upload Intern Data</h2>
+          <label class="file-box">
+            Choose Excel Sheet
+            <small>.xlsx, .xls, or .csv</small>
+            <span id="excelFileName" class="selected-file"
+              >No file selected</span
+            >
+            <input id="excelInput" type="file" accept=".xlsx,.xls,.csv" />
+          </label>
+          <p class="hint">
+            Recommended columns: ID Number, Name, Father's Name, DoB,
+            Department, Date of Issue, Valid upto, Contact No.,
+            Address, Passport Size Picture, Signature.
+          </p>
+        </div>
+
+        <div class="actions">
+          <button id="generateBtn" class="btn primary" disabled>
+            Generate ID Cards
+          </button>
+          <button id="downloadZipBtn" class="btn" disabled>
+            Download All as ZIP
+          </button>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <strong id="studentCount">0</strong>
+            <span>Students</span>
+          </div>
+          <div class="stat">
+            <strong id="photoCount">0</strong>
+            <span>Photos</span>
+          </div>
+          <div class="stat">
+            <strong id="signatureCount">0</strong>
+            <span>Signs</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="topbar">
+          <div>
+            <h2>Smart ID Card Generator</h2>
+            <p>
+              Upload an Excel sheet to generate polished SEnSRS
+              intern ID cards.
+            </p>
+          </div>
+          <input
+            id="searchInput"
+            class="search"
+            type="search"
+            placeholder="Search by name or ID"
+          />
+        </div>
+
+        <div id="status" class="status">
+          Waiting for Excel sheet.
+        </div>
+        <div id="cardsGrid" class="cards-grid">
+          <div class="empty">
+            <div>
+              <strong>No cards generated yet</strong>
+              Choose the Excel sheet, then generate the cards.
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div id="captureStage"></div>
+
+    <script>
+      const state = {
+        rows: [],
+        cards: [],
+        filteredCards: [],
+      };
+
+      const excelInput = document.getElementById("excelInput");
+      const generateBtn = document.getElementById("generateBtn");
+      const downloadZipBtn = document.getElementById("downloadZipBtn");
+      const cardsGrid = document.getElementById("cardsGrid");
+      const statusEl = document.getElementById("status");
+      const studentCount = document.getElementById("studentCount");
+      const photoCount = document.getElementById("photoCount");
+      const signatureCount = document.getElementById("signatureCount");
+      const searchInput = document.getElementById("searchInput");
+      const captureStage = document.getElementById("captureStage");
+      const excelFileName = document.getElementById("excelFileName");
+
+      const fieldAliases = {
+        id: [
+          "id",
+          "id number",
+          "intern id",
+          "student id",
+          "roll no",
+          "roll number",
+          "registration no",
+        ],
+        name: ["name", "student name", "intern name", "full name"],
+        fatherName: [
+          "father's name",
+          "father name",
+          "fathers name",
+          "parent name",
+        ],
+        dob: ["dob", "date of birth", "birth date"],
+        department: ["department", "dept", "branch"],
+        issueDate: ["date of issue", "issue date", "issued date"],
+        validUpto: [
+          "valid upto",
+          "valid up to",
+          "valid till",
+          "validity",
+          "internship duration",
+          "duration",
+        ],
+        contact: [
+          "contact no",
+          "contact no.",
+          "phone",
+          "mobile",
+          "mobile no",
+          "contact",
+        ],
+        address: ["address", "residence", "location"],
+        photo: ["passport size picture", "passport photo", "photo", "picture"],
+        signature: [
+          "signature",
+          "sign",
+          "signature link",
+          "signature url",
+        ],
+      };
+
+      excelInput.addEventListener("change", handleExcel);
+      generateBtn.addEventListener("click", generateCards);
+      downloadZipBtn.addEventListener("click", downloadAllZip);
+      searchInput.addEventListener("input", filterCards);
+
+      function setStatus(message, type = "") {
+        statusEl.textContent = message;
+        statusEl.className = `status ${type}`;
+      }
+
+      function normalizeKey(value) {
+        return String(value || "")
+          .toLowerCase()
+          .replace(/\.[^.]+$/, "")
+          .replace(/[^a-z0-9]+/g, "")
+          .trim();
+      }
+
+      function normalizeHeader(value) {
+        return String(value || "")
+          .toLowerCase()
+          .replace(/\s+/g, " ")
+          .replace(/[.:_-]/g, "")
+          .trim();
+      }
+
+      function titleCase(value) {
+        const raw = String(value || "")
+          .trim()
+          .replace(/\s+/g, " ");
+        if (!raw) return "";
+
+        const fixedComma = raw.includes(",")
+          ? raw
+              .split(",")
+              .map((part) => part.trim())
+              .reverse()
+              .join(" ")
+          : raw;
+
+        return fixedComma
+          .toLowerCase()
+          .split(" ")
+          .map((word) => {
+            if (!word) return "";
+            return word.charAt(0).toUpperCase() + word.slice(1);
+          })
+          .join(" ");
+      }
+
+      function cleanValue(value) {
+        if (value === null || value === undefined) return "";
+        if (value instanceof Date) return formatDate(value);
+        return String(value).trim();
+      }
+
+      function cleanAddress(value) {
+        return cleanValue(value)
+          .replace(/[_]+/g, " ")
+          .replace(/\s*-\s*/g, " ")
+          .replace(/\s*,\s*/g, ", ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function formatDate(value) {
+        if (!value) return "";
+        if (value instanceof Date && !Number.isNaN(value.getTime())) {
+          return value.toLocaleDateString("en-GB");
+        }
+        return String(value).trim();
+      }
+
+      function getByAliases(row, aliases) {
+        const keys = Object.keys(row);
+        for (const key of keys) {
+          const normalized = normalizeHeader(key);
+          if (aliases.includes(normalized)) return row[key];
+        }
+        return "";
+      }
+
+      function normalizeImageUrl(value) {
+        const url = cleanValue(value);
+        if (!url) return "";
+
+        const driveId = getDriveId(url);
+
+        if (driveId) {
+          if (isStaticLocalServer()) {
+            return getDriveCanvasUrl(url);
+          }
+
+          return `/api/drive-image?url=${encodeURIComponent(url)}`;
+        }
+
+        return url;
+      }
+
+      function isStaticLocalServer() {
+        return (
+          window.location.protocol === "file:" ||
+          window.location.port === "5500"
+        );
+      }
+
+      function getDriveId(value) {
+        const url = cleanValue(value);
+        if (!url) return "";
+
+        const driveFileMatch = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+        const driveOpenMatch = url.match(/[?&]id=([^&]+)/);
+        return driveFileMatch?.[1] || driveOpenMatch?.[1] || "";
+      }
+
+      function getDriveCanvasUrl(value) {
+        const driveId = getDriveId(value);
+        if (!driveId) return "";
+        return `https://lh3.googleusercontent.com/d/${encodeURIComponent(driveId)}=w1600`;
+      }
+
+      function getDriveFallbackUrl(value) {
+        const driveId = getDriveId(value);
+        if (!driveId) return "";
+        return `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveId)}&sz=w1600`;
+      }
+
+      function mapRow(row, index) {
+        const photoValue = getByAliases(row, fieldAliases.photo);
+        const signatureValue = getByAliases(row, fieldAliases.signature);
+        const intern = {
+          id:
+            cleanValue(getByAliases(row, fieldAliases.id)) ||
+            `SENSRS-${String(index + 1).padStart(3, "0")}`,
+          name: titleCase(getByAliases(row, fieldAliases.name)),
+          fatherName: titleCase(getByAliases(row, fieldAliases.fatherName)),
+          dob: formatDate(getByAliases(row, fieldAliases.dob)),
+          department: cleanValue(getByAliases(row, fieldAliases.department)),
+          issueDate: formatDate(getByAliases(row, fieldAliases.issueDate)),
+          validUpto: cleanValue(getByAliases(row, fieldAliases.validUpto)),
+          contact: cleanValue(getByAliases(row, fieldAliases.contact)),
+          address: cleanAddress(getByAliases(row, fieldAliases.address)),
+          photo: normalizeImageUrl(photoValue),
+          photoFallback: getDriveFallbackUrl(photoValue),
+          signature: normalizeImageUrl(signatureValue),
+          signatureFallback: getDriveFallbackUrl(signatureValue),
+        };
+
+        if (!intern.name) intern.name = `Intern ${index + 1}`;
+        return intern;
+      }
+
+      async function handleExcel(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        excelFileName.textContent = file.name;
+
+        try {
+          const buffer = await file.arrayBuffer();
+          const workbook = XLSX.read(buffer, {
+            type: "array",
+            cellDates: true,
+          });
+
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, {
+            defval: "",
+            raw: false,
+          });
+
+          state.rows = rows.map(mapRow).filter((row) => row.name || row.id);
+          studentCount.textContent = state.rows.length;
+          photoCount.textContent = state.rows.filter((row) => row.photo).length;
+          signatureCount.textContent = state.rows.filter(
+            (row) => row.signature,
+          ).length;
+          updateGenerateState();
+          setStatus(`${state.rows.length} interns loaded from ${file.name}.`);
+        } catch (error) {
+          console.error(error);
+          setStatus(
+            "Could not read the Excel sheet. Please check the file format.",
+            "error",
+          );
+        }
+      }
+
+      function updateGenerateState() {
+        generateBtn.disabled = state.rows.length === 0;
+      }
+
+      function generateCards() {
+        state.cards = state.rows.map((intern, index) => ({
+          ...intern,
+          fileName: makeFileName(intern, index),
+        }));
+
+        state.filteredCards = [...state.cards];
+        renderPreviews();
+        downloadZipBtn.disabled = state.cards.length === 0;
+        setStatus(`${state.cards.length} ID cards generated.`);
+      }
+
+      function makeFileName(intern, index) {
+        const base = `${intern.id || index + 1}-${intern.name || "intern"}`;
+        return (
+          base
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "") + ".png"
+        );
+      }
+
+      function filterCards() {
+        const query = normalizeKey(searchInput.value);
+        if (!query) {
+          state.filteredCards = [...state.cards];
+        } else {
+          state.filteredCards = state.cards.filter((card) => {
+            return normalizeKey(
+              `${card.id} ${card.name} ${card.department}`,
+            ).includes(query);
+          });
+        }
+
+        renderPreviews();
+      }
+
+      function renderPreviews() {
+        if (state.filteredCards.length === 0) {
+          cardsGrid.innerHTML = `
+          <div class="empty">
+            <div>
+              <strong>No cards to show</strong>
+              Upload data or change your search.
+            </div>
+          </div>
+        `;
+          return;
+        }
+
+        cardsGrid.innerHTML = state.filteredCards
+          .map(
+            (intern, index) => `
+        <article class="preview-card">
+          <div class="preview-stage">
+            ${cardTemplate(intern)}
+          </div>
+          <div class="preview-meta">
+            <div>
+              <strong>${escapeHtml(intern.name)}</strong>
+              <span>${escapeHtml(intern.id)} ${intern.photo ? "Photo linked" : "No photo linked"}</span>
+            </div>
+            <button class="small-btn" data-download="${index}">Download</button>
+          </div>
+        </article>
+      `,
+          )
+          .join("");
+
+        cardsGrid.querySelectorAll("[data-download]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const card = state.filteredCards[Number(button.dataset.download)];
+            downloadSingle(card);
+          });
+        });
+      }
+
+      function escapeHtml(value) {
+        return String(value || "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function fallbackImageAttributes(url) {
+        return url
+          ? ` data-fallback-src="${escapeHtml(url)}" onerror="useFallbackImage(this)"`
+          : "";
+      }
+
+      function useFallbackImage(img) {
+        const fallback = img.dataset.fallbackSrc;
+        if (!fallback) return;
+        img.dataset.fallbackSrc = "";
+        img.removeAttribute("crossorigin");
+        img.src = fallback;
+      }
+
+      function cardTemplate(intern) {
+        const photoFallback = fallbackImageAttributes(intern.photoFallback);
+        const signatureFallback = fallbackImageAttributes(
+          intern.signatureFallback,
+        );
+        const photoHtml = intern.photo
+          ? `<img class="student-photo" src="${escapeHtml(intern.photo)}" alt="" crossorigin="anonymous"${photoFallback} />`
+          : `
+          <div class="cloud"></div>
+          <div class="cloud-small"></div>
+          <div class="hill-light"></div>
+          <div class="hill-dark"></div>
+        `;
+
+        return `
+        <section class="id-card">
+          <img class="logo-left" src="IIt_Logo-removebg-preview.png" alt="" />
+          <img class="logo-right" src="IIt_Logo2-removebg-preview.png" alt="" />
+
+          <div class="header">
+            <div class="line1">CENTRE OF EXCELLENCE</div>
+            <div class="line2">Socio-Environmental Sustainability in River Sand Mining - SEnSRS</div>
+            <div class="line3">INDIAN INSTITUTE OF TECHNOLOGY ROPAR</div>
+            <div class="line4">An Autonomous Institute under MoE, Govt. of India</div>
+            <div class="line5">C-114, SAB, IIT ROPAR, Rupnagar, Punjab - 140001</div>
+          </div>
+
+          <div class="photo-box ${intern.photo ? "has-photo" : ""}">
+            ${photoHtml}
+          </div>
+
+          <img class="watermark" src="sensrs-footer-logo.png" alt="" />
+
+          <div class="fields">
+            ${fieldRow("ID Number", intern.id)}
+            ${fieldRow("Name", intern.name)}
+            ${fieldRow("Father's Name", intern.fatherName)}
+            ${fieldRow("DoB", intern.dob)}
+            ${fieldRow("Department", intern.department)}
+            ${fieldRow("Date of Issue", intern.issueDate)}
+            ${fieldRow("Valid upto", intern.validUpto)}
+            ${fieldRow("Contact No.", intern.contact)}
+            ${fieldRow("Address", intern.address)}
+          </div>
+
+          <div class="intern-tab"><span>INTERN</span></div>
+          ${intern.signature ? `<div class="signature-image"><img src="${escapeHtml(intern.signature)}" alt="" crossorigin="anonymous"${signatureFallback} /></div>` : ""}
+          <div class="signature">Holder's Signature</div>
+          <div class="issued"><strong>Issued by:</strong> Centre of Excellence - SEnSRS, IIT Ropar</div>
+
+          <div class="footer-wrap">
+            <img class="footer-border" src="Border-removebg-preview.png" alt="" />
+          </div>
+        </section>
+      `;
+      }
+
+      async function prepareSignature(file) {
+        const url = URL.createObjectURL(file);
+        let revokeUrl = true;
+
+        try {
+          const img = await loadImage(url);
+          const maxSide = 1200;
+          const scale = Math.min(
+            1,
+            maxSide / Math.max(img.naturalWidth, img.naturalHeight),
+          );
+          const width = Math.max(1, Math.round(img.naturalWidth * scale));
+          const height = Math.max(1, Math.round(img.naturalHeight * scale));
+
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const image = ctx.getImageData(0, 0, width, height);
+          const data = image.data;
+          const bg = estimateBackground(data, width, height);
+          let minX = width;
+          let minY = height;
+          let maxX = -1;
+          let maxY = -1;
+
+          for (let y = 0; y < height; y += 1) {
+            for (let x = 0; x < width; x += 1) {
+              const index = (y * width + x) * 4;
+              const r = data[index];
+              const g = data[index + 1];
+              const b = data[index + 2];
+              const a = data[index + 3];
+              const distance = Math.hypot(r - bg.r, g - bg.g, b - bg.b);
+              const nearWhite = r > 230 && g > 230 && b > 230;
+              const nearPaper = distance < 54 || nearWhite;
+
+              if (a < 12 || nearPaper) {
+                data[index + 3] = 0;
+              } else {
+                data[index + 3] = Math.min(
+                  255,
+                  Math.max(70, Math.round((distance - 35) * 5)),
+                );
+                minX = Math.min(minX, x);
+                minY = Math.min(minY, y);
+                maxX = Math.max(maxX, x);
+                maxY = Math.max(maxY, y);
+              }
+            }
+          }
+
+          if (maxX < minX || maxY < minY) {
+            return canvas.toDataURL("image/png");
+          }
+
+          ctx.putImageData(image, 0, 0);
+          const pad = 10;
+          minX = Math.max(0, minX - pad);
+          minY = Math.max(0, minY - pad);
+          maxX = Math.min(width - 1, maxX + pad);
+          maxY = Math.min(height - 1, maxY + pad);
+
+          const cropWidth = maxX - minX + 1;
+          const cropHeight = maxY - minY + 1;
+          const cropped = document.createElement("canvas");
+          cropped.width = cropWidth;
+          cropped.height = cropHeight;
+          cropped
+            .getContext("2d")
+            .drawImage(
+              canvas,
+              minX,
+              minY,
+              cropWidth,
+              cropHeight,
+              0,
+              0,
+              cropWidth,
+              cropHeight,
+            );
+
+          return cropped.toDataURL("image/png");
+        } catch (error) {
+          console.warn("Signature cleanup failed", error);
+          revokeUrl = false;
+          return url;
+        } finally {
+          if (revokeUrl) setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+      }
+
+      function loadImage(url) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = url;
+        });
+      }
+
+      function estimateBackground(data, width, height) {
+        const points = [
+          [0, 0],
+          [width - 1, 0],
+          [0, height - 1],
+          [width - 1, height - 1],
+          [Math.floor(width / 2), 0],
+          [Math.floor(width / 2), height - 1],
+        ];
+
+        const colors = points.map(([x, y]) => {
+          const index = (y * width + x) * 4;
+          return { r: data[index], g: data[index + 1], b: data[index + 2] };
+        });
+
+        return {
+          r: Math.round(
+            colors.reduce((sum, color) => sum + color.r, 0) / colors.length,
+          ),
+          g: Math.round(
+            colors.reduce((sum, color) => sum + color.g, 0) / colors.length,
+          ),
+          b: Math.round(
+            colors.reduce((sum, color) => sum + color.b, 0) / colors.length,
+          ),
+        };
+      }
+
+      function fieldRow(label, value) {
+        return `
+        <div class="field">
+          ${escapeHtml(label)}
+          <span class="colon">:</span>
+          <span class="value">${escapeHtml(value)}</span>
+        </div>
+      `;
+      }
+
+      async function renderCardBlob(intern) {
+        captureStage.innerHTML = cardTemplate(intern);
+        await waitForImages(captureStage);
+        await document.fonts.ready;
+
+        const card = captureStage.querySelector(".id-card");
+        const canvas = await html2canvas(card, {
+          backgroundColor: null,
+          width: 1600,
+          height: 1011,
+          scale: 1,
+          useCORS: true,
+        });
+
+        return await new Promise((resolve) =>
+          canvas.toBlob(resolve, "image/png", 1),
+        );
+      }
+
+      async function waitForImages(root) {
+        const images = Array.from(root.querySelectorAll("img"));
+        await Promise.all(
+          images.map((img) => loadCardImage(img)),
+        );
+      }
+
+      function loadCardImage(img) {
+        return new Promise((resolve) => {
+          if (img.complete && img.naturalWidth > 0) {
+            resolve();
+            return;
+          }
+
+          const fallback = img.dataset.fallbackSrc;
+
+          img.onload = () => resolve();
+          img.onerror = () => {
+            if (fallback && img.src !== fallback) {
+              img.dataset.fallbackSrc = "";
+              img.removeAttribute("crossorigin");
+              img.src = fallback;
+              return;
+            }
+
+            resolve();
+          };
+
+          if (img.complete && fallback && img.naturalWidth === 0) {
+            img.dataset.fallbackSrc = "";
+            img.removeAttribute("crossorigin");
+            img.src = fallback;
+          } else if (img.complete) {
+            resolve();
+          }
+        });
+      }
+
+      async function downloadSingle(intern) {
+        setStatus(`Preparing ${intern.name}'s card...`);
+        const blob = await renderCardBlob(intern);
+        downloadBlob(blob, intern.fileName);
+        setStatus(`${intern.name}'s card downloaded.`);
+      }
+
+      async function downloadAllZip() {
+        if (state.cards.length === 0) return;
+
+        downloadZipBtn.disabled = true;
+        generateBtn.disabled = true;
+
+        try {
+          const zip = new JSZip();
+
+          for (let i = 0; i < state.cards.length; i += 1) {
+            const intern = state.cards[i];
+            setStatus(
+              `Preparing ${i + 1} of ${state.cards.length}: ${intern.name}`,
+            );
+            const blob = await renderCardBlob(intern);
+            zip.file(intern.fileName, blob);
+          }
+
+          setStatus("Creating ZIP file...");
+          const zipBlob = await zip.generateAsync({ type: "blob" });
+          downloadBlob(zipBlob, "sensrs-intern-id-cards.zip");
+          setStatus("ZIP file downloaded.");
+        } catch (error) {
+          console.error(error);
+          setStatus(
+            "Could not create the ZIP file. Please try again.",
+            "error",
+          );
+        } finally {
+          downloadZipBtn.disabled = state.cards.length === 0;
+          generateBtn.disabled = state.rows.length === 0;
+        }
+      }
+
+      function downloadBlob(blob, fileName) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+    </script>
+  </body>
+</html>
